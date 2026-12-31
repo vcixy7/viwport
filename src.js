@@ -198,5 +198,8 @@ on('export',()=>{modal('Exportar','<button class="outline" id="png">Prancha PNG<
 on('package',()=>$('export').click())
 activeTool()
 function activeTool(){document.querySelector('[data-tool]').classList.add('active')}
+import {editor} from "./edit"
+const api={s,$,all,icon,btn,fmt,on,toast,modal,close,active,tab,refresh,invalidate,select,load,thumbnails,updateMode,get selected(){return selected},get filename(){return filename},get parts(){return parts}}
+editor(api)
 load(headphones(),'Aero_01.glb');demoRef()
 refresh()
