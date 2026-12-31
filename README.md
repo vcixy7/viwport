@@ -2,6 +2,10 @@
 
 Estúdio local em português para comparar malhas e referências, ajustar peças e preparar uma nova rodada de modelagem. O exemplo inicial é um fone construído em Three.js. A referência do exemplo é uma renderização sintética do mesmo objeto com outro zoom.
 
+## Diário de bordo
+
+Vai mexer no projeto? Por favor, registre **toda alteração, adição ou melhoria** no [diário de bordo](DIARIO_DE_BORDO.md). Copie o [modelo de entrada](DIARIO_DE_BORDO.md#modelo-de-entrada), coloque a data e os horários de Brasília e conte o que tentou, o que funcionou, o que deu ruim e o que você faria depois. Pode escrever do seu jeito. Inclua o registro junto com a mudança, mesmo em commits diretos na `main`.
+
 ## Executar
 
 Use Node.js 22.12 ou superior e navegador com WebGL 2. A implementação foi testada com Node 24 e Chromium.

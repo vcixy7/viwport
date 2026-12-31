@@ -1,0 +1,99 @@
+# Diário de bordo do Forma
+
+Se você acabou de abrir o projeto, comece pela entrada mais recente. A ideia é conseguir entender em dois minutos o que mudou, onde travou e qual seria o próximo passo.
+
+Registre aqui cada alteração, adição ou melhoria, inclusive as tentativas que deram errado. Use o horário de Brasília (America/Sao_Paulo). As entradas mais novas ficam no topo. Pode escrever como se estivesse passando o projeto para um colega no fim do dia.
+
+## Modelo de entrada
+
+Copie o trecho abaixo para o início de **Registros**. Se o trabalho atravessar a meia-noite, inclua a data nos dois horários.
+
+```md
+### DD/MM/AAAA · HH:MM–HH:MM · Título curto
+
+**Quem trabalhou** — Nome ou identificação do agente
+**Resultado** — Em andamento / Deu certo / Em parte / Não rolou
+
+**O que eu queria resolver?**
+Explique o problema e por que ele importa.
+
+**Como foi?**
+- HH:MM — Por onde comecei e quais arquivos ou áreas alterei.
+- HH:MM — O que aconteceu, inclusive erros e mudanças de ideia.
+
+**Como conferi?**
+Quais testes rodei, o que vi e o que ainda não verifiquei.
+
+**Minha opinião**
+O que valeu a pena? O que eu faria diferente?
+
+**Próximo passo**
+O que falta fazer ou onde retomar. Se estiver resolvido, pode dizer isso.
+```
+
+## Registros
+
+### 31/12/2026 · 15:33–15:35 · O Forma ganhou um endereço e um diário
+
+**Quem trabalhou** — Codex
+
+**Resultado** — Deu certo
+
+**Como foi?**
+- 15:33 — Procurei `viewport` no GitHub e encontrei `viwport`. Por uma letra a gente quase foi parar no endereço errado. Confirmei o nome com o dono do projeto.
+- 15:34 — Conferi os arquivos e publiquei os três commits do estúdio na `main` de [vcixy7/viwport](https://github.com/vcixy7/viwport). A pasta de dependências, o build e as saídas dos testes ficaram de fora.
+- 15:34 — Criei o diário e deixei o pedido de atualização no [README](README.md), nas [instruções dos agentes](AGENTS.md) e no [modelo de pull request](.github/pull_request_template.md).
+
+**Como conferi?** Rodei `npm test` e os cinco testes passaram. O `npm run build` terminou com um aviso de tamanho do pacote principal, de 851 kB antes do gzip. Conferi pelo Git que a versão do estúdio publicada era a mesma daqui.
+
+**Minha opinião** — O detalhe mais útil do diário vai ser guardar as tentativas que deram errado. Quando um bug voltar, dá pra pular as ideias que já testamos.
+
+**Próximo passo** — Na próxima mudança, usar o modelo acima. Se o carregamento estiver lento, vale medir quanto tempo o navegador leva até mostrar o primeiro quadro.
+
+### 31/12/2026 · 15:31 · Agora dá pra medir a diferença
+
+**Quem trabalhou** — Codex
+
+**Resultado** — Deu certo no exemplo sintético
+
+Registro retrospectivo pelo horário do [commit adc3548](https://github.com/vcixy7/viwport/commit/adc3548). O início da etapa não foi anotado.
+
+Implementei a análise de malha, a comparação de silhuetas, o relatório e a exportação em GLB, OBJ e STL. No teste, o botão de exportar o relatório e o de receber correções tinham o mesmo identificador. O navegador tentava clicar no botão atrás da janela. Separei os dois e repeti o teste.
+
+**Como conferi?** Testei os cinco formatos de modelo e os três de imagem no Chromium. No fone de demonstração, mudar o zoom de 1 para 1,19 levou o IoU de 59,03% a 99,76%, com desvio de proporção de 0,00%. A referência foi renderizada a partir do próprio fone.
+
+**Minha opinião** — Essa foi uma boa pegadinha. Eu poderia ter mexido em várias peças do fone quando o problema estava na câmera.
+
+**Próximo passo** — Experimentar fotos reais de vários ângulos. A parte escondida do fone continua sem validação.
+
+### 31/12/2026 · 15:23 · Ajustes com direito a arrependimento
+
+**Quem trabalhou** — Codex
+
+**Resultado** — Deu certo
+
+Registro retrospectivo pelo horário do [commit b53c2da](https://github.com/vcixy7/viwport/commit/b53c2da). O início da etapa não foi anotado.
+
+Adicionei a régua, os controles de transformação, o histórico e a revisão de correções em JSON em `edit.js` e `corrections.js`.
+
+**Como conferi?** O teste bloqueou uma peça inexistente. Depois aprovei uma escala de 0,92 no fone direito, desfiz a mudança e refiz. Os valores voltaram certinhos. Também medi a distância entre dois pontos.
+
+**Minha opinião** — Ver o valor antigo e o novo antes de aprovar ajuda a pegar um erro de eixo sem ter que caçar a peça na cena.
+
+**Próximo passo** — O histórico ainda se perde ao recarregar. Vale considerar salvar sessões se o trabalho passar de um dia para o outro.
+
+### 31/12/2026 · 15:22 · Primeiro fone na tela
+
+**Quem trabalhou** — Codex
+
+**Resultado** — Deu certo depois de alguns tropeços
+
+Registro retrospectivo pelo horário do [commit 247bb6b](https://github.com/vcixy7/viwport/commit/247bb6b). O início da etapa não foi anotado.
+
+Montei o fone de exemplo e a primeira versão do visualizador com importação, grade, vistas, referência e prancha PNG. A primeira tentativa de build travou na importação da fonte. Depois, a função que criava as câmeras das miniaturas tinha o mesmo nome da câmera ativa. Corrigi a importação e separei os nomes.
+
+**Como conferi?** Abri a cena no Chromium, alternei para quatro vistas e conferi a prancha de 2400 × 1950 pixels. Os testes com arquivos externos vieram na terceira fase.
+
+**Minha opinião** — O fone foi uma boa escolha pra começar. O arco e as duas conchas deixam bem visível quando a câmera ou uma peça sai do lugar.
+
+**Próximo passo na época** — Medir distâncias e editar as peças separadamente.
