@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Forma — Estúdio 3D</title>
+<link rel="stylesheet" href="/style.css"><link rel="icon" href="data:,"></head>
+<body>
+<header>
+  <strong class="brand"><svg viewBox="0 0 32 32" width="33" height="33" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M3 9 16 2 29 9 16 16ZM3 9V23L16 30V16M29 9v7L16 23M9.5 12.5 22.5 5.5"/></svg>Forma</strong>
+  <div class="file"><i data-lucide="box"></i><b id="filename"></b><button id="version">v1</button></div>
+  <div id="historyTools" class="row"></div>
+  <span class="space"></span>
+  <button id="import" class="outline"><i data-lucide="import"></i>Importar</button>
+  <button id="export" class="outline"><i data-lucide="download"></i>Exportar<i data-lucide="chevron-down"></i></button>
+  <button id="package" class="primary"><i data-lucide="sparkles"></i><span>Gerar pacote para IA</span></button>
+  <button class="mobile" id="panel"><i data-lucide="panel-right"></i></button>
+</header>
+<main>
+<nav id="tools"><button data-tool="select" title="Selecionar"><i data-lucide="mouse-pointer-2"></i></button>
+<span class="space"></span><button id="help" title="Ajuda"><i data-lucide="circle-help"></i></button></nav>
+<section id="work">
+<div id="stage">
+<canvas id="viewport"></canvas>
+<div class="top left">
+<div class="cluster"><label><i data-lucide="box"></i><select id="angle"></select></label><label><select id="projection"><option>Perspectiva</option><option>Ortográfica</option></select></label></div>
+<div class="cluster" id="shading"></div></div>
+<div class="top right"><div class="cluster"><button id="grid" title="Grade"><i data-lucide="grid-3x3"></i></button><button id="multi" title="Quatro vistas"><i data-lucide="layout-grid"></i></button><button id="fit" title="Enquadrar (F)"><i data-lucide="scan"></i></button></div>
+<button id="expand" class="cluster" title="Expandir (Esc para sair)"><i data-lucide="maximize"></i></button></div>
+<div id="hint"></div><div id="meter"></div>
+</div>
+<div id="views"></div>
+</section>
+<aside id="side">
+<div id="tabs"><button data-tab="scene">Cena</button><button data-tab="settings">Ajustes</button><button data-tab="analysis">Análise</button></div>
+<div id="scene" class="tab">
+<article>
+<div class="section"><h3>Referência</h3><span class="space"></span><button id="eye" title="Mostrar ou ocultar na cena"><i data-lucide="eye-off"></i></button><button id="loadRef" title="Importar referência"><i data-lucide="image-plus"></i></button></div>
+<button id="picture" title="Ampliar referência"><img id="ref"><span><i data-lucide="expand"></i></span></button>
+<div id="refInfo" class="row"><i data-lucide="image"></i><span id="refname"></span><small id="res"></small></div>
+<div class="field">Comparação<label><select id="mode"><option>Desativada</option><option>Sobreposição</option><option>Lado a lado</option><option>Divisor</option></select></label></div>
+<div class="field" id="opacityRow"><span>Opacidade</span><input type="range" id="opacity" value="50"><output>50%</output></div>
+<div id="silControls"></div>
+</article>
+<article><div class="section"><h3>Partes</h3><small id="partsCount"></small><span class="space"></span><button id="search" title="Buscar partes"><i data-lucide="search"></i></button><button id="isolate" title="Isolar seleção"><i data-lucide="scan-eye"></i></button></div>
+<input type="search" id="query" hidden placeholder="Buscar partes">
+<div id="tree"></div></article>
+</div>
+<div hidden id="settings" class="tab"><div id="edits"></div>
+<article><h3>Câmera</h3><div id="camfields"></div><div class="row"><button id="savecam" class="outline">Salvar vista</button><button id="recall" class="outline">Restaurar</button></div></article>
+</div><div hidden id="analysis" class="tab"></div>
+</aside>
+</main>
+<footer><span class="dot"></span><span id="status">Pronto</span><div id="stats" class="row"></div><span class="space"></span>
+<label>Unidade<select id="unit"><option>mm</option><option>cm</option><option>m</option><option>pol</option></select></label>
+<label>Eixo vertical<select id="up"><option>Y</option><option>Z</option><option>X</option></select></label></footer>
+<dialog id="modal"><div class="section"><h2></h2><span class="space"></span><button id="close"><i data-lucide="x"></i></button></div><div id="body"></div></dialog>
+<div id="toast" hidden role="status"></div>
+<input type="file" id="images" accept=".jpg,.jpeg,.png,.webp" hidden>
+<input type="file" id="models" multiple hidden>
+<script type="module" src="/src.js"></script>
+</body></html>
