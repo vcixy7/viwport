@@ -18,7 +18,8 @@
     "@fontsource-variable/inter": "^6.0.2",
     "fflate": "^0.8.4",
     "lucide": "^1.98.0",
-    "three": "^0.188.0"
+    "three": "^0.188.0",
+    "three-mesh-bvh": "^0.10.1"
   },
   "devDependencies": {
     "playwright": "^1.66.1",

@@ -33,6 +33,19 @@ O que falta fazer ou onde retomar. Se estiver resolvido, pode dizer isso.
 
 ## Registros
 
+### 31/12/2026 · 15:46–em andamento · Revisão geométrica por vista e por montagem
+
+**Quem trabalhou** — Codex
+
+**Resultado** — Em andamento
+
+**O que eu queria resolver?** Quero descobrir o que uma correção estraga antes de aceitá-la, até quando a silhueta do conjunto melhora.
+
+**Como foi?**
+
+- 15:46 — Conferi a versão a86a3d5, o diário e o ponto de partida para medir o desempenho no Chromium.
+- 15:47 — Medi quatro cargas no Chromium com renderização por software. Adicionei a verificação dos leques em cada vértice e a busca de interseções por BVH no worker. Os sete testes unitários passaram. No navegador, precisei atualizar o painel depois de desenhar as faces para o botão de limpar aparecer. Repeti o teste de localização e conferi a aceitação das aberturas no JSON.
+
 ### 31/12/2026 · 15:33–15:35 · O Forma ganhou um endereço e um diário
 
 **Quem trabalhou** — Codex

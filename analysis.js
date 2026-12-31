@@ -1,3 +1,4 @@
+import {findings} from './findings'
 import { compare } from './silhouette'
 import { bounds, v } from './render'
 import { serialize, bundle, exportModel } from './export'
@@ -6,6 +7,8 @@ import * as T from 'three'
 const warning =
   'Partes não visíveis são inferidas. São necessárias outras imagens para validá-las. A proporção avaliada é largura/altura da silhueta 2D.'
 const labels = {
+  verticesNaoManifold:'Vértices não manifold',
+  autointersecoes:'Autointerseções entre faces sem vértice comum',
   arestasAbertas: 'Arestas abertas (possíveis buracos)',
   naoManifold: 'Arestas não manifold',
   orientacaoIncoerente: 'Arestas com orientação conflitante',
@@ -109,6 +112,7 @@ export function analysis(api) {
     refresh,
     invalidate,
   } = api
+  const alerts=findings(api,labels)
   let metrics,
     cache = '',
     rows,
@@ -220,9 +224,11 @@ export function analysis(api) {
         })
         .join('') +
       '<p>Verificação por malha. Aberturas e componentes separados podem ser intencionais. Os formatos são triangulados ao carregar.</p>'
+    alerts.render(subset)
   }
   api.inspect = inspect
   api.changed = () => {
+    alerts.clear()
     if (worker !== s.model) {
       worker = null
       rows = null
@@ -270,6 +276,8 @@ export function analysis(api) {
       partes: api.parts.map(geometryInfo),
       malha: {
         porParte: results,
+        indices:'Cada ocorrência aponta para faces locais após triangulação, numeradas a partir de zero.',
+        aberturasIntencionais:alerts.accepted(),
         alertas: Object.fromEntries(
           Object.keys(labels).map((k) => [k, sum(results, k)]),
         ),

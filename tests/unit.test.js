@@ -58,3 +58,17 @@ test('entrada inválida rejeitada por inteiro', () => {
     assert.equal(part.scale.y, 1)
   }
 })
+
+test('duas cascas unidas por um vértice têm leques desconectados',()=>{
+  const second=[...tetra].reverse().map(i=>i?i+3:0)
+  const r=analyze({xyz:[...xyz,-1,0,0,0,-1,0,0,0,-1],index:[...tetra,...second]})
+  assert.equal(r.verticesNaoManifold,1)
+  assert.equal(r.ocorrencias.verticesNaoManifold[0].length,2)
+  assert.deepEqual(analyze({xyz,index:tetra}).ocorrencias,{})
+})
+test('cruzamento entre faces e localização de uma abertura',()=>{
+  const r=analyze({xyz:[0,0,0,2,0,0,0,2,0, .2,.2,-1,.2,.2,1,1,.2,0]})
+  assert.deepEqual(r.ocorrencias.autointersecoes,[[0,1]])
+  assert.equal(r.ocorrencias.arestasAbertas.length,6)
+  assert.equal(analyze({xyz:xyz.slice(0,9)}).verticesNaoManifold,0)
+})

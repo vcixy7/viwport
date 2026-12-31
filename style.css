@@ -736,3 +736,7 @@ textarea {
 #toast {
   pointer-events: none;
 }
+summary {cursor:pointer;color:var(--accent);padding:8px 0;font-size:12px}
+.finding {display:grid;gap:9px;margin:5px 0 12px;padding:10px;background:var(--box);border-radius:7px;font-size:12px;overflow-wrap:anywhere}
+.finding .outline {margin:0!important}
+.finding label {font-size:11px}

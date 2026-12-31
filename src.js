@@ -661,6 +661,12 @@ const api = {
   load,
   thumbnails,
   updateMode,
+  syncCamera,
+  reveal(part) {
+    solo=null
+    for(let p=part;p;p=p.parent)hidden.delete(p)
+    visibility()
+  },
   get selected() {
     return selected
   },
