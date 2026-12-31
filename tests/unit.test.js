@@ -102,3 +102,14 @@ test('a prévia distingue contato, interferência e folga em coordenadas globais
   assert.equal(gap.atende,true)
   assert.equal(gap.depois.distancia,1)
 })
+import {measureRegions} from '../regions.js'
+test('um furo de quatro pixels desaparece na meta global e aparece no recorte',()=>{
+ const a=new Uint8Array(10000).fill(1),b=a.slice()
+ for(const k of [4949,4950,5049,5050])a[k]=0
+ const [region,line]=measureRegions(a,b,100,[{tipo:'área',pontos:[48,48,51,51]},{tipo:'seção',pontos:[40,49,60,49]}],.5)
+ assert.ok(a.reduce((x,y)=>x+y)/a.length>.95)
+ assert.equal(region.iou,.75)
+ assert.equal(region.sobra,4)
+ assert.equal(region.contornoMaxPx,48)
+ assert.equal(line.desvioMm,1)
+})

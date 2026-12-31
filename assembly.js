@@ -162,7 +162,7 @@ export function assembly(api){
       el.append(images[i],afterImages[i])
       label(el,'Antes');label(el,'Proposta')
       review.append(el)
-      for(const [j,region] of (a.regioes||[]).entries())label(review,region.nome+' · IoU '+pct(region.iou)+' → '+pct(b.regioes[j].iou))
+      for(const [j,region] of (a.regioes||[]).entries())label(review,region.nome+(region.tipo==='área'?' · IoU '+pct(region.iou)+' → '+pct(b.regioes[j].iou):' · Seção '+fmt(region.modeloPx)+' → '+fmt(b.regioes[j].modeloPx)+' px'))
     }
     label(review,'Círculos numerados marcam pontos aproximados de contato ou proximidade. Contenção de volumes é estimada por amostragem.')
     return {dimensoes:sizes,pares:pairs,vistasAntes:before,vistasDepois:after}

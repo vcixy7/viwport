@@ -1,3 +1,4 @@
+import {maskEditor} from './mask-editor'
 import {findings} from './findings'
 import { compare } from './silhouette'
 import { bounds, v } from './render'
@@ -130,7 +131,7 @@ export function analysis(api) {
     return api.refs.views.map(r=>{
       const pose=r.pose
       const comparison=pose?compare(s,r.method,r.tolerance,r,s.fromPose(pose),false):null
-      return {id:r.id,nome:r.name,uso:r.purpose,prioritaria:r.priority,camera:pose,pontos:r.anchors.map(p=>p.toArray()),erroReencaixe:r.residual,comparacao:comparison}
+      return {id:r.id,nome:r.name,uso:r.purpose,prioritaria:r.priority,camera:pose,pontos:r.anchors.map(p=>p.toArray()),edicoesMascara:r.strokes,erroReencaixe:r.residual,comparacao:comparison}
     })
   }
   api.evaluateViews=evaluateViews
@@ -145,6 +146,7 @@ export function analysis(api) {
     }
     invalidate()
   })
+  const localScores=maskEditor(api)
   on('receive', () => api.receive(''))
   $('method').onchange = () => {
     cache = ''
@@ -165,6 +167,7 @@ export function analysis(api) {
       source = s.ref
       metrics = compare(s, $('method').value, +$('threshold').value)
       cache = JSON.stringify([s.pose(), true])
+      localScores(metrics)
       const m = metrics
       s.score = percent(m.iou)
       $('scores').innerHTML =

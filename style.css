@@ -758,3 +758,12 @@ summary {cursor:pointer;color:var(--accent);padding:8px 0;font-size:12px}
 .previewing #body>p:first-child{display:none}
 .previewing #review{max-height:55vh}
 .comparison canvas{max-height:26vh;object-fit:contain}
+dialog.maskDialog{width:min(920px,96vw)}
+.maskLayout{display:grid;grid-template-columns:minmax(0,1fr) 232px;gap:20px}
+#drawing{width:100%;aspect-ratio:1;touch-action:none;cursor:crosshair;border-radius:8px}
+.maskTools{min-width:0;display:flex;flex-direction:column;gap:10px}
+.maskTools p{margin:0}
+#features {max-height:140px;overflow:auto}
+#features button{width:100%;white-space:normal;overflow-wrap:anywhere;height:auto;padding:8px;justify-content:flex-start}
+#localScores p{overflow-wrap:anywhere}
+@media(max-width:700px){.maskLayout{grid-template-columns:1fr}}

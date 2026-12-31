@@ -1,5 +1,6 @@
+import {measureRegions} from './regions'
 import { canvas } from './render'
-const N = 768
+export const N = 768
 function pixels(c) {
   return c.getImageData(0, 0, N, N).data
 }
@@ -27,7 +28,7 @@ function ratio(mask) {
           left === 0 || top === 0 || right === N - 1 || bottom === N - 1,
       }
 }
-export function compare(s, method, tolerance, reference=s.reference, camera=s.camera, live=true) {
+export function referenceMask(s,reference,method,tolerance){
   const output = canvas(N, N),
     ctx = output.getContext('2d', { willReadFrequently: true })
   s.drawRef(ctx,N,N,reference.img)
@@ -47,12 +48,39 @@ export function compare(s, method, tolerance, reference=s.reference, camera=s.ca
   )
   if (method === 'Automático')
     method = transparent ? 'Canal alfa' : 'Cor do fundo'
-  ctx.clearRect(0, 0, N, N)
-  ctx.drawImage(s.render(camera, N, N, { mask: true }), 0, 0)
-  const model = pixels(ctx),
-    diff = ctx.createImageData(N, N),
-    a = new Uint8Array(N * N),
-    b = a.slice()
+  const a=new Uint8Array(N*N)
+  for(let i=0;i<N*N;i++){
+    const j=i*4
+    let fg = ref[j + 3] >= 128
+    if (fg && method === 'Cor do fundo')
+      fg =
+        (ref[j] - bg[0]) ** 2 +
+          (ref[j + 1] - bg[1]) ** 2 +
+          (ref[j + 2] - bg[2]) ** 2 >
+        tolerance ** 2
+    a[i] = fg ? 1 : 0
+  }
+  if(reference.strokes.length){
+    ctx.clearRect(0,0,N,N)
+    ctx.lineCap=ctx.lineJoin='round'
+    for(const stroke of reference.strokes){
+      ctx.lineWidth=stroke.width
+      ctx.strokeStyle=stroke.add?'white':'black'
+      ctx.beginPath()
+      ctx.moveTo(...stroke.points[0])
+      for(const point of stroke.points)ctx.lineTo(...point)
+      ctx.stroke()
+    }
+    const paint=pixels(ctx)
+    for(let i=0;i<a.length;i++)if(paint[i*4+3]>=128)a[i]=Number(paint[i*4]>127)
+  }
+  return {mask:a,method}
+}
+export function compare(s, method, tolerance, reference=s.reference, camera=s.camera, live=true) {
+  const {mask:a,method:usedMethod}=referenceMask(s,reference,method,tolerance)
+  const output=canvas(N,N),ctx=output.getContext('2d',{willReadFrequently:true})
+  ctx.drawImage(s.render(camera,N,N,{mask:true}),0,0)
+  const model=pixels(ctx),diff=ctx.createImageData(N,N),b=new Uint8Array(N*N)
   let union = 0,
     common = 0,
     extra = 0,
@@ -65,14 +93,6 @@ export function compare(s, method, tolerance, reference=s.reference, camera=s.ca
   ]
   for (let i = 0; i < N * N; i++) {
     let j = i * 4
-    let fg = ref[j + 3] >= 128
-    if (fg && method === 'Cor do fundo')
-      fg =
-        (ref[j] - bg[0]) ** 2 +
-          (ref[j + 1] - bg[1]) ** 2 +
-          (ref[j + 2] - bg[2]) ** 2 >
-        tolerance ** 2
-    a[i] = fg ? 1 : 0
     b[i] = model[j + 3] >= 128 ? 1 : 0
     let code = a[i] + 2 * b[i]
     diff.data.set(palette[code], j)
@@ -92,7 +112,11 @@ export function compare(s, method, tolerance, reference=s.reference, camera=s.ca
   if(live)s.diff = output
   return {
     resolucao: N,
-    metodo: method,
+    metodo: usedMethod,
+    retoques:reference.strokes.length,
+    regioes:measureRegions(a,b,N,reference.regions,
+      s.calibration&&camera.isOrthographicCamera&&reference.purpose==='Técnica'
+      ? s.calibration.mmPerUnit*(camera.userData.frame??s.frame)/camera.zoom/N:null),
     tolerancia: tolerance,
     referencia: refBox,
     modelo: modelBox,
