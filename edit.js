@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { TransformControls } from 'three/addons/controls/TransformControls.js'
 import { bounds, v } from './render'
+import {applyPlan} from './assembly'
 import { validate, receiveCorrections } from './corrections'
 
 export function editor(api) {
@@ -86,6 +87,7 @@ export function editor(api) {
       })
   }
   function commit(label) {
+    api.assembly.clear()
     if ($('hint').classList.contains('compare')) {
       $('hint').replaceChildren()
       $('hint').className = ''
@@ -107,6 +109,7 @@ export function editor(api) {
   function restore(i) {
     const rec = history[i]
     if (!rec) return
+    api.assembly.clear()
     index = i
     restoring = true
     for (let [o, p, q, k] of rec.values) {
@@ -380,10 +383,11 @@ export function editor(api) {
     )
     code.value = text
     code.oninput = () => {
+      api.assembly.cancel()
       $('approve').disabled = true
       $('review').replaceChildren()
     }
-    on('preview', () => {
+    on('preview', async () => {
       code.oninput()
       try {
         let plan = validate(code.value, api.parts)
@@ -404,17 +408,19 @@ export function editor(api) {
             [c.prioridade, c.motivo].filter(Boolean).join(' · ')
           $('review').append(el)
         }
+        const result=await api.assembly.preview(plan,$('review'))
         $('approve').disabled = false
         on('approve', () => {
-          for (let c of plan) c.part[c.key][c.eixo] = c.after
+          applyPlan(plan)
           close()
           commit('JSON · ' + plan.length + ' ajuste(s)')
+          api.assembly.approved(result)
           select(plan[0].part)
           tab('settings')
           toast('Correções aplicadas.')
         })
       } catch (err) {
-        $('review').textContent = err.message
+        if(err.name!=='AbortError'&&$('review'))$('review').textContent = err.message
       }
     })
   }

@@ -84,3 +84,21 @@ test('referencial rígido recupera os pontos sem alterar a escala',()=>{
   assert.ok(Math.abs(matrix.determinant()-1)<1e-10)
   assert.throws(()=>registration([marks[0],marks[0],marks[1]],marks))
 })
+import {BoxGeometry} from 'three'
+import {contacts} from '../contacts.js'
+function cube(name,x,y,scale=1){
+  const box=new BoxGeometry(2,2,2)
+  return {name,xyz:box.attributes.position.array,index:box.index.array,closed:true,
+    before:new Matrix4().makeScale(scale,1,1).setPosition(x,0,0).toArray(),
+    after:new Matrix4().makeScale(scale,1,1).setPosition(y,0,0).toArray()}
+}
+test('a prévia distingue contato, interferência e folga em coordenadas globais',()=>{
+  const fixed=cube('base',0,0,2)
+  const [pair]=contacts([fixed,cube('peça',3,2.5)],[])
+  assert.equal(pair.antes.estado,'contato')
+  assert.equal(pair.depois.estado,'interferência')
+  assert.equal(pair.atende,false)
+  const [gap]=contacts([fixed,cube('peça',3,4)],[{a:'base',b:'peça',type:'folga',min:.9}])
+  assert.equal(gap.atende,true)
+  assert.equal(gap.depois.distancia,1)
+})

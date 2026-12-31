@@ -297,7 +297,7 @@ export function studio(view, invalidate) {
       }
       line.opacity = shade === 1 ? 0.78 : 0.47
     }
-    base.visible = mask || shade !== 1
+    base.visible = !state.previewGroup && (mask || shade !== 1)
     if (mask) scene.overrideMaterial = solid
     gl.render(scene, cam)
     base.visible = true

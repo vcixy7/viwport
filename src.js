@@ -599,6 +599,7 @@ function load(model, name, keep = false) {
   visibility()
   syncCamera()
   api.refs.reset(keep)
+  api.assembly.reset(keep)
   s.loaded?.(keep)
   thumbnails()
 }
@@ -684,6 +685,8 @@ editor(api)
 $('select').classList.add('active')
 analysis(Object.assign(api, { board, save }))
 import {alignment} from './alignment'
+import {assembly} from './assembly'
+api.assembly=assembly(api)
 api.refs=alignment(api)
 for (const id of ['loadRef','import','picture'])$(id).addEventListener('click',api.refs.replace)
 load(headphones(), 'Aero_01.glb')

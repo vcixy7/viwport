@@ -203,6 +203,7 @@ export function analysis(api) {
     }
     return pending
   }
+  api.ensureMesh=ensureMesh
   function inspect() {
     if ($('analysis').hidden) return
     const obj = api.selected || s.model,
@@ -293,6 +294,7 @@ export function analysis(api) {
       grade: s.step,
       referencia: $('refname').textContent,
       vistas:evaluateViews(),
+      montagem:await api.assembly.report(),
       calibracao:s.calibration??null,
       transformacaoExibicao:s.base.matrix.toArray(),
       referenciaSintetica: s.ref instanceof HTMLCanvasElement,
