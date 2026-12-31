@@ -91,7 +91,8 @@ export function studio(view, invalidate) {
   function reset(model, up = 'Y', keep = false) {
     base.clear()
     wire.clear()
-    const previous=base.position.clone(),rotation=base.quaternion.clone()
+    const previous = base.position.clone(),
+      rotation = base.quaternion.clone()
     base.position.set(0, 0, 0)
     base.rotation.set(
       up === 'Z' ? -Math.PI / 2 : 0,
@@ -104,8 +105,10 @@ export function studio(view, invalidate) {
     let box = bounds(base),
       sz = box.getSize(v()),
       center = box.getCenter(v())
-    if(keep){base.position.copy(previous);base.quaternion.copy(rotation)}
-    else base.position.copy(center).negate()
+    if (keep) {
+      base.position.copy(previous)
+      base.quaternion.copy(rotation)
+    } else base.position.copy(center).negate()
     base.updateMatrixWorld(true)
     let span = Math.max(...sz.toArray()) || 1
     state.span = span
@@ -190,18 +193,21 @@ export function studio(view, invalidate) {
     cam.lookAt(0, 0, 0)
     return cam
   }
-  function fromPose(pose){
-    const cam=pose.ortho?new T.OrthographicCamera(-1,1,1,-1):new T.PerspectiveCamera()
-    cam.near=pose.frame*.0001
-    cam.far=Math.max(pose.frame,state.span)*1000
-    cam.userData.frame=pose.frame
+  function fromPose(pose) {
+    const cam = pose.ortho
+      ? new T.OrthographicCamera(-1, 1, 1, -1)
+      : new T.PerspectiveCamera()
+    cam.near = pose.frame * 0.0001
+    cam.far = Math.max(pose.frame, state.span) * 1000
+    cam.userData.frame = pose.frame
     cam.position.fromArray(pose.pos)
     cam.lookAt(...pose.target)
-    cam.zoom=pose.zoom
-    if(!pose.ortho)cam.setFocalLength(pose.focal)
+    cam.zoom = pose.zoom
+    if (!pose.ortho) cam.setFocalLength(pose.focal)
     return cam
   }
   function setAngle(i, pose) {
+    state.moving = false
     state.controls?.dispose()
     state.angle = i
     if (pose) {
@@ -220,6 +226,13 @@ export function studio(view, invalidate) {
       if (!state.ortho) cam.setFocalLength(pose.focal)
       controls.update()
     }
+    controls.addEventListener('start', () => {
+      state.moving = true
+    })
+    controls.addEventListener('end', () => {
+      state.moving = false
+      invalidate()
+    })
     controls.addEventListener('change', () => {
       state.angle = 7
       invalidate()
@@ -241,7 +254,7 @@ export function studio(view, invalidate) {
     }
   }
   function size(cam, w, h) {
-    let s = (cam.userData.frame??state.frame) * 0.5
+    let s = (cam.userData.frame ?? state.frame) * 0.5
     if (cam.isOrthographicCamera) {
       cam.right = s * Math.max(w / h, 1)
       cam.left = -cam.right
@@ -264,7 +277,10 @@ export function studio(view, invalidate) {
   function render(cam, w, h, opts = {}) {
     let { grid = false, mask = false, edit = false, shade = 0 } = opts
     size(cam, w, h)
-    if (gl.domElement.width !== w || gl.domElement.height !== h)
+    if (
+      !opts.atlas &&
+      (gl.domElement.width !== w || gl.domElement.height !== h)
+    )
       gl.setSize(w, h, false)
     let g = state.gridObj
     g.visible = grid && !mask
@@ -303,6 +319,26 @@ export function studio(view, invalidate) {
     base.visible = true
     scene.overrideMaterial = null
     return gl.domElement
+  }
+  function thumbnailStrip(w, h) {
+    const width = w * names.length
+    const atlas = canvas(width, h)
+    gl.setSize(width, h, false)
+    gl.setScissorTest(true)
+    try {
+      names.forEach((_, i) => {
+        const cam = i === 7 ? fromPose(pose()) : camera(i)
+        if (i !== 7) cam.zoom = 1.18
+        gl.setViewport(w * i, 0, w, h)
+        gl.setScissor(w * i, 0, w, h)
+        render(cam, w, h, { atlas: true, noShadow: true })
+      })
+      atlas.getContext('2d').drawImage(gl.domElement, 0, 0)
+      return atlas
+    } finally {
+      gl.setScissorTest(false)
+      gl.setViewport(0, 0, width, h)
+    }
   }
   function backdrop(c, x, y, w, h) {
     let gr = c.createRadialGradient(
@@ -353,7 +389,11 @@ export function studio(view, invalidate) {
         Math.min(w, h),
       )
     else {
-      let dpr = edit ? Math.min(devicePixelRatio, 2) : 1
+      let dpr = edit
+        ? state.moving || state.busy
+          ? 0.75
+          : Math.min(devicePixelRatio, 2)
+        : 1
       c.drawImage(
         render(cam, Math.round(w * dpr), Math.round(h * dpr), {
           grid,
@@ -526,12 +566,14 @@ export function studio(view, invalidate) {
   return Object.assign(state, {
     reset,
     setAngle,
-    preset: camera,fromPose,
+    preset: camera,
+    fromPose,
     pose,
     render,
     draw,
     board,
     drawRef,
+    thumbnailStrip,
     split: 0.5,
   })
 }

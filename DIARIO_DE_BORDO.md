@@ -12,7 +12,7 @@ Copie o trecho abaixo para o início de **Registros**. Se o trabalho atravessar 
 ### DD/MM/AAAA · HH:MM–HH:MM · Título curto
 
 **Quem trabalhou** — Nome ou identificação do agente
-**Resultado** — Em andamento / Deu certo / Em parte / Não rolou
+**Resultado** — As cinco etapas passaram nos testes. A análise inicial das malhas maiores levou mais tempo. / Deu certo / Em parte / Não rolou
 
 **O que eu queria resolver?**
 Explique o problema e por que ele importa.
@@ -33,7 +33,7 @@ O que falta fazer ou onde retomar. Se estiver resolvido, pode dizer isso.
 
 ## Registros
 
-### 31/12/2026 · 15:46–em andamento · Revisão geométrica por vista e por montagem
+### 31/12/2026 · 15:46–15:57 · Revisão geométrica por vista e por montagem
 
 **Quem trabalhou** — Codex
 
@@ -48,6 +48,21 @@ O que falta fazer ou onde retomar. Se estiver resolvido, pode dizer isso.
 - 15:49 — Guardei câmeras, classificação técnica ou artística, prioridade, marcos e escala por distância conhecida. O reencaixe rígido passou no teste numérico. Na reimportação, mantive a transformação ao alongar só o lado direito de um painel de 2 para 2,3 unidades. O primeiro teste de imagem acionava o cancelamento do seletor. Simulei a seleção pelo diálogo real e o Chromium confirmou duas câmeras independentes.
 - 15:52 — Testei o ensaio da montagem em cópia temporária, as regras por par e a aprovação. A primeira versão confundiu duas caixas penetrando em faces alinhadas com simples contato. Passei a testar pontos internos e a conferir a distância devolvida pela BVH. Nove testes unitários passaram. No navegador, rejeitei uma proposta com interferência, aprovei a alternativa com folga de 0,4 unidade, desfiz, refiz e reimportei o GLB. O relatório confirmou a folga mínima de 0,3 e IoU de 99,75% na frente e 100% na lateral do exemplo sintético.
 - 15:53 — Implementei pincéis de máscara, regiões nomeadas, seções e erro de contorno em pixels. Um furo de quatro pixels passou no IoU global mas ficou em 75% no recorte. O décimo teste passou. Marquei a almofada e o arco no navegador, apaguei uma região e desfiz o traço. O relatório local mudou como esperado e as medidas em perspectiva ficaram em pixels.
+- 15:56 — Passei a reaproveitar máscaras e a desenhar as miniaturas em uma faixa. A órbita usa 256 px e o resultado final volta a 768 px. No teste, o IoU voltou exatamente a 0,590280750 depois de orbitar e restaurar a câmera. A quarta versão retornou 0,631029796. Cancelei cálculos antigos ao trocar o modelo e a proposta. Otimizei a busca de autointerseções descartando pares de caixas disjuntas antes de ler triângulos. Comparei os pares da BVH com uma varredura exaustiva de 65 triângulos. Os 11 testes unitários passaram.
+- 15:57 — Atualizei o manual, os scripts de teste, a indicação da prévia rápida e a leitura de ganhos e perdas por imagem. A compilação passou com aviso de tamanho do pacote principal (877 kB antes de gzip). Rodei os nove roteiros de navegador e repeti os testes de montagem e localização após os ajustes visuais. A suíte passou.
+
+**Como conferi o desempenho?** Rodei o mesmo roteiro de 10 passos de órbita em Chromium com renderização por software, tela de 1152 × 768 e a aba Análise aberta. Cada célula mostra antes → depois, em milissegundos. Uma execução por cenário em cada versão. Os tempos incluem a automação e variam com a carga da máquina.
+
+| Modelo de teste | Abertura | Primeira análise | Troca de vista | Passo de órbita | Após soltar |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 800 triângulos | 212 → 263 | 310 → 306 | 124 → 106 | 116 → 52 | 18 → 87 |
+| 20.000 triângulos | 361 → 479 | 253 → 411 | 128 → 113 | 129 → 77 | 26 → 96 |
+| 125.000 triângulos | 1.543 → 1.812 | 561 → 1.067 | 201 → 215 | 213 → 169 | 21 → 158 |
+| 64 peças, 51.200 triângulos | 716 → 763 | 358 → 568 | 138 → 132 | 143 → 96 | 16 → 138 |
+
+**Minha opinião** — Eu manteria a prévia rápida. Girar o modelo ficou mais leve nos quatro casos. A abertura levou mais tempo e o custo do cálculo final aparece ao soltar o mouse. A primeira análise agora inclui a busca de interseções. Em uma tentativa intermediária, o caso de 125 mil triângulos levou 1.629 ms nessa etapa. A filtragem dos pares trouxe esse número para 1.067 ms.
+
+**Próximo passo** — Repetir com arquivos reais e GPU dedicada. Quero medir malhas finas, cavidades e contatos tangentes, onde a classificação por amostragem exige cuidado.
 
 ### 31/12/2026 · 15:33–15:35 · O Forma ganhou um endereço e um diário
 

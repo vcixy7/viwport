@@ -7,8 +7,9 @@
     "test": "node --test tests/unit.test.js",
     "dev": "vite",
     "build": "vite build",
-    "test:browser": "node phase1.js && node phase2.js && node phase3.js && node tests/extra.js",
-    "preview": "vite preview"
+    "test:browser": "node phase1.js && node phase2.js && node phase3.js && node tests/extra.js && node tests/findings.js && node tests/alignment.js && node tests/assembly.js && node tests/regions.js && node tests/freshness.js",
+    "preview": "vite preview",
+    "benchmark": "node tests/benchmark.js"
   },
   "keywords": [],
   "author": "",

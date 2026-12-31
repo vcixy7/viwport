@@ -1,5 +1,5 @@
-import {maskEditor} from './mask-editor'
-import {findings} from './findings'
+import { maskEditor } from './mask-editor'
+import { findings } from './findings'
 import { compare } from './silhouette'
 import { bounds, v } from './render'
 import { serialize, bundle, exportModel } from './export'
@@ -8,8 +8,8 @@ import * as T from 'three'
 const warning =
   'Partes não visíveis são inferidas. São necessárias outras imagens para validá-las. A proporção avaliada é largura/altura da silhueta 2D.'
 const labels = {
-  verticesNaoManifold:'Vértices não manifold',
-  autointersecoes:'Autointerseções entre faces sem vértice comum',
+  verticesNaoManifold: 'Vértices não manifold',
+  autointersecoes: 'Autointerseções entre faces sem vértice comum',
   arestasAbertas: 'Arestas abertas (possíveis buracos)',
   naoManifold: 'Arestas não manifold',
   orientacaoIncoerente: 'Arestas com orientação conflitante',
@@ -53,7 +53,7 @@ function geometryInfo(object) {
     facesTrianguladas: triangulos,
   }
 }
-function meshWorker(model) {
+function meshWorker(model, signal) {
   let data = [],
     buffers = []
   function copy(attr) {
@@ -83,6 +83,14 @@ function meshWorker(model) {
     const worker = new Worker(new URL('./worker.js', import.meta.url), {
       type: 'module',
     })
+    signal.addEventListener(
+      'abort',
+      () => {
+        worker.terminate()
+        reject(signal.reason)
+      },
+      { once: true },
+    )
     worker.onmessage = ({ data }) => {
       worker.terminate()
       if (data.error) reject(Error(data.error))
@@ -113,7 +121,7 @@ export function analysis(api) {
     refresh,
     invalidate,
   } = api
-  const alerts=findings(api,labels)
+  const alerts = findings(api, labels)
   let metrics,
     cache = '',
     rows,
@@ -125,28 +133,55 @@ export function analysis(api) {
     '<article><h3>Fidelidade da vista</h3><div id="scores"></div><p>Metas de IoU ≥ 95% e desvio ≤ 2%.</p><div class="field">Máscara<select id="method"><option>Automático</option><option>Canal alfa</option><option>Cor do fundo</option></select></div><div class="field">Tolerância<input id="threshold" type="range" min="0" max="300" value="55"><output>55</output></div><p>Confira a máscara. Para fundos complexos, use um PNG recortado. A cor de fundo é estimada pelos quatro cantos.</p><button class="outline" id="showDiff">Comparar silhuetas</button><p>' +
     warning +
     '</p></article><article><h3 id="partTitle" class="truncate"></h3><div id="counts"></div><div id="diagnostics"></div></article><article><h3>Correções</h3><p>Gere o pacote, envie à IA e cole a resposta para aprovar os ajustes.</p><button class="outline" id="receive">Receber JSON</button></article>'
-  $('scores').insertAdjacentHTML('afterend','<button class="outline" id="compareAll">Avaliar todas as vistas</button>')
-  function evaluateViews(){
+  $('scores').insertAdjacentHTML(
+    'afterend',
+    '<button class="outline" id="compareAll">Avaliar todas as vistas</button>',
+  )
+  function evaluateViews() {
     api.refs.capture()
-    return api.refs.views.map(r=>{
-      const pose=r.pose
-      const comparison=pose?compare(s,r.method,r.tolerance,r,s.fromPose(pose),false):null
-      return {id:r.id,nome:r.name,uso:r.purpose,prioritaria:r.priority,camera:pose,pontos:r.anchors.map(p=>p.toArray()),edicoesMascara:r.strokes,erroReencaixe:r.residual,comparacao:comparison}
+    return api.refs.views.map((r) => {
+      const pose = r.pose
+      const comparison = pose
+        ? compare(s, r.method, r.tolerance, r, s.fromPose(pose), false)
+        : null
+      return {
+        id: r.id,
+        nome: r.name,
+        uso: r.purpose,
+        prioritaria: r.priority,
+        camera: pose,
+        pontos: r.anchors.map((p) => p.toArray()),
+        edicoesMascara: r.strokes,
+        erroReencaixe: r.residual,
+        comparacao: comparison,
+      }
     })
   }
-  api.evaluateViews=evaluateViews
-  on('compareAll',()=>{
-    const scores=evaluateViews()
-    modal('Comparação por referência','<p>Use as vistas prioritárias para decidir entre proporções conflitantes. Cada resultado usa a câmera e a máscara da respectiva imagem.</p>')
-    for(const r of scores){
-      const el=document.createElement('div'),m=r.comparacao
-      el.className='finding'
-      el.textContent=(r.prioritaria?'★ ':'')+r.nome+' · '+r.uso+' · '+(m?'IoU '+percent(m.iou)+' · Desvio '+percent(m.desvioProporcao):'Alinhe a câmera desta versão')
+  api.evaluateViews = evaluateViews
+  on('compareAll', () => {
+    const scores = evaluateViews()
+    modal(
+      'Comparação por referência',
+      '<p>Use as vistas prioritárias para decidir entre proporções conflitantes. Cada resultado usa a câmera e a máscara da respectiva imagem.</p>',
+    )
+    for (const r of scores) {
+      const el = document.createElement('div'),
+        m = r.comparacao
+      el.className = 'finding'
+      el.textContent =
+        (r.prioritaria ? '★ ' : '') +
+        r.nome +
+        ' · ' +
+        r.uso +
+        ' · ' +
+        (m
+          ? 'IoU ' + percent(m.iou) + ' · Desvio ' + percent(m.desvioProporcao)
+          : 'Alinhe a câmera desta versão')
       $('body').append(el)
     }
     invalidate()
   })
-  const localScores=maskEditor(api)
+  const localScores = maskEditor(api)
   on('receive', () => api.receive(''))
   $('method').onchange = () => {
     cache = ''
@@ -160,13 +195,27 @@ export function analysis(api) {
     invalidate()
   }
   on('showDiff', () => updateMode(s.mode === 4 ? 0 : 4))
-  function calculate() {
+  function calculate(fast = false) {
     s.unit = $('unit').value
-    const k = JSON.stringify([s.pose(), s.ref === source])
-    if (k !== cache || s.ref !== source || !s.diff) {
+    const k = JSON.stringify([s.pose(), fast])
+    if (k !== cache || s.ref !== source || !s.diff || s.busy) {
       source = s.ref
-      metrics = compare(s, $('method').value, +$('threshold').value)
-      cache = JSON.stringify([s.pose(), true])
+      metrics = compare(
+        s,
+        $('method').value,
+        +$('threshold').value,
+        s.reference,
+        s.camera,
+        true,
+        fast,
+      )
+      cache = k
+      if (fast) {
+        $('scores').innerHTML =
+          '<p data-pending>Prévia · IoU ' + percent(metrics.iou) + '</p>'
+        $('localScores').replaceChildren()
+        return metrics
+      }
       localScores(metrics)
       const m = metrics
       s.score = percent(m.iou)
@@ -191,12 +240,17 @@ export function analysis(api) {
     }
     return metrics
   }
+  let request
   function ensureMesh() {
     if (worker !== s.model) {
       worker = s.model
       rows = null
       const current = worker
-      pending = meshWorker(current).then((result) => {
+      request?.abort()
+      request = new AbortController()
+      const { signal } = request
+      pending = meshWorker(current, signal).then((result) => {
+        signal.throwIfAborted()
         if (current === s.model) {
           rows = result
           inspect()
@@ -206,9 +260,12 @@ export function analysis(api) {
     }
     return pending
   }
-  api.ensureMesh=ensureMesh
+  api.ensureMesh = ensureMesh
   function inspect() {
-    if ($('analysis').hidden) return
+    if ($('analysis').hidden) {
+      alerts.clear()
+      return
+    }
     const obj = api.selected || s.model,
       stats = geometryInfo(obj)
     $('partTitle').textContent = stats.nome
@@ -224,6 +281,7 @@ export function analysis(api) {
     if (!rows || worker !== s.model) {
       $('diagnostics').innerHTML = '<p>Analisando malha…</p>'
       ensureMesh().catch((err) => {
+        if (err.name === 'AbortError') return
         $('diagnostics').textContent = err.message
         worker = null
       })
@@ -255,6 +313,7 @@ export function analysis(api) {
   api.changed = () => {
     alerts.clear()
     if (worker !== s.model) {
+      request?.abort()
       worker = null
       rows = null
       pending = null
@@ -265,13 +324,15 @@ export function analysis(api) {
   }
   const originalDraw = s.draw
   s.draw = () => {
-    if (s.mode === 4 || !$('analysis').hidden) calculate()
+    if (s.mode === 4 || !$('analysis').hidden)
+      calculate(Boolean(s.moving || s.busy))
     $('showDiff').textContent =
       s.mode === 4 ? 'Voltar ao modelo' : 'Comparar silhuetas'
     if (s.mode === 4) {
       $('meter').innerHTML =
         '<span class="ok">Interseção</span> · <span style="color:#ff866f">Sobra</span> · <span style="color:#80afff">Falta</span>　IoU ' +
-        percent(metrics.iou)
+        percent(metrics.iou) +
+        (metrics.resolucao === 256 ? ' · prévia' : '')
     } else
       $('meter').textContent = s.grid
         ? 'Grade  ' + fmt(s.step) + ' ' + $('unit').value
@@ -285,7 +346,14 @@ export function analysis(api) {
       invalidate()
     })
   async function report() {
+    const version = s.version()
+    const current = s.model
     let results = await ensureMesh()
+    const assembly = await api.assembly.report()
+    if (s.model !== current || version.numero !== s.version().numero)
+      throw Error(
+        'A versão mudou durante a análise. Gere o relatório novamente.',
+      )
     const comparison = calculate(),
       model = geometryInfo(s.model)
     const out = {
@@ -296,17 +364,18 @@ export function analysis(api) {
       camera: s.pose(),
       grade: s.step,
       referencia: $('refname').textContent,
-      vistas:evaluateViews(),
-      montagem:await api.assembly.report(),
-      calibracao:s.calibration??null,
-      transformacaoExibicao:s.base.matrix.toArray(),
+      vistas: evaluateViews(),
+      montagem: assembly,
+      calibracao: s.calibration ?? null,
+      transformacaoExibicao: s.base.matrix.toArray(),
       referenciaSintetica: s.ref instanceof HTMLCanvasElement,
       modelo: model,
       partes: api.parts.map(geometryInfo),
       malha: {
         porParte: results,
-        indices:'Cada ocorrência aponta para faces locais após triangulação, numeradas a partir de zero.',
-        aberturasIntencionais:alerts.accepted(),
+        indices:
+          'Cada ocorrência aponta para faces locais após triangulação, numeradas a partir de zero.',
+        aberturasIntencionais: alerts.accepted(),
         alertas: Object.fromEntries(
           Object.keys(labels).map((k) => [k, sum(results, k)]),
         ),

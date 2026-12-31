@@ -308,17 +308,14 @@ $('views').innerHTML = names
 names.forEach((_, i) => on('v' + i, () => angle(i)))
 s.afterDraw = () => names.forEach((_, i) => active('v' + i, i === s.angle))
 function thumbnails() {
+  const w = 158,
+    h = 142,
+    strip = s.thumbnailStrip(w, h)
   names.forEach((_, i) => {
-    let a = $('v' + i).firstChild
-    a.width = 158
-    a.height = 142
-    let cam = i === 7 ? s.camera : s.preset(i)
-    if (i !== 7) cam.zoom = 1.18
-    a.getContext('2d').drawImage(
-      s.render(cam, 158, 142, { noShadow: true }),
-      0,
-      0,
-    )
+    const target = $('v' + i).firstChild
+    target.width = w
+    target.height = h
+    target.getContext('2d').drawImage(strip, w * i, 0, w, h, 0, 0, w, h)
   })
   invalidate()
 }
@@ -411,7 +408,7 @@ on('savecam', () => {
 on('recall', () => angle(7))
 view.addEventListener('pointerup', () => setTimeout(syncCamera))
 view.addEventListener('wheel', () => setTimeout(syncCamera))
-function showReference(img,name){
+function showReference(img, name) {
   s.ref = img
   $('ref').src = img instanceof HTMLCanvasElement ? img.toDataURL() : img.src
   $('refname').textContent = name
@@ -555,7 +552,7 @@ view.addEventListener('pointerup', (e) => {
     for (let p = i.object; p; p = p.parent) if (!p.visible) return false
     return true
   })
-  if(s.pickAnchor?.(hit))return
+  if (s.pickAnchor?.(hit)) return
   if (s.click?.(hit)) return
   select(hit?.object)
 })
@@ -664,11 +661,17 @@ const api = {
   load,
   thumbnails,
   updateMode,
-  syncCamera,showReference,
-  get stored(){return stored},set stored(value){stored=value},
+  syncCamera,
+  showReference,
+  get stored() {
+    return stored
+  },
+  set stored(value) {
+    stored = value
+  },
   reveal(part) {
-    solo=null
-    for(let p=part;p;p=p.parent)hidden.delete(p)
+    solo = null
+    for (let p = part; p; p = p.parent) hidden.delete(p)
     visibility()
   },
   get selected() {
@@ -684,11 +687,12 @@ const api = {
 editor(api)
 $('select').classList.add('active')
 analysis(Object.assign(api, { board, save }))
-import {alignment} from './alignment'
-import {assembly} from './assembly'
-api.assembly=assembly(api)
-api.refs=alignment(api)
-for (const id of ['loadRef','import','picture'])$(id).addEventListener('click',api.refs.replace)
+import { alignment } from './alignment'
+import { assembly } from './assembly'
+api.assembly = assembly(api)
+api.refs = alignment(api)
+for (const id of ['loadRef', 'import', 'picture'])
+  $(id).addEventListener('click', api.refs.replace)
 load(headphones(), 'Aero_01.glb')
 demoRef()
 refresh()

@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { TransformControls } from 'three/addons/controls/TransformControls.js'
 import { bounds, v } from './render'
-import {applyPlan} from './assembly'
+import { applyPlan } from './assembly'
 import { validate, receiveCorrections } from './corrections'
 
 export function editor(api) {
@@ -64,7 +64,8 @@ export function editor(api) {
       model: s.model,
       file: api.filename,
       up: $('up').value,
-      offset: s.base.position.clone(),rotation:s.base.quaternion.clone(),
+      offset: s.base.position.clone(),
+      rotation: s.base.quaternion.clone(),
       values: api.parts.map((o) => [
         o,
         o.position.clone(),
@@ -131,7 +132,10 @@ export function editor(api) {
     thumbnails()
     api.changed?.()
   }
-  api.commitAlignment=()=>{commit('Reencaixe por três pontos');selection()}
+  api.commitAlignment = () => {
+    commit('Reencaixe por três pontos')
+    selection()
+  }
   on('undo', () => restore(index - 1))
   on('redo', () => restore(index + 1))
   function versions() {
@@ -236,7 +240,11 @@ export function editor(api) {
   ctrl.addEventListener('dragging-changed', (e) => {
     s.controls.enabled = !e.value
     s.busy = e.value
-    if (!e.value) setTimeout(() => (s.busy = false))
+    if (!e.value)
+      setTimeout(() => {
+        s.busy = false
+        invalidate()
+      })
   })
   ctrl.addEventListener('objectChange', () => {
     box.box.copy(bounds(object()))
@@ -244,7 +252,10 @@ export function editor(api) {
   })
   ctrl.addEventListener('mouseUp', () => {
     s.busy = true
-    setTimeout(() => (s.busy = false))
+    setTimeout(() => {
+      s.busy = false
+      invalidate()
+    })
     commit('Transformação de ' + object().name)
     selection()
   })
@@ -259,7 +270,12 @@ export function editor(api) {
           : 'Distância  ' +
             fmt(points[0].distanceTo(points[1])) +
             ' ' +
-            $('unit').value+(s.calibration?' · '+fmt(points[0].distanceTo(points[1])*s.calibration.mmPerUnit)+' mm calibrados':'')
+            $('unit').value +
+            (s.calibration
+              ? ' · ' +
+                fmt(points[0].distanceTo(points[1]) * s.calibration.mmPerUnit) +
+                ' mm calibrados'
+              : '')
       invalidate()
     }
     return true
@@ -408,7 +424,7 @@ export function editor(api) {
             [c.prioridade, c.motivo].filter(Boolean).join(' · ')
           $('review').append(el)
         }
-        const result=await api.assembly.preview(plan,$('review'))
+        const result = await api.assembly.preview(plan, $('review'))
         $('approve').disabled = false
         on('approve', () => {
           applyPlan(plan)
@@ -420,7 +436,8 @@ export function editor(api) {
           toast('Correções aplicadas.')
         })
       } catch (err) {
-        if(err.name!=='AbortError'&&$('review'))$('review').textContent = err.message
+        if (err.name !== 'AbortError' && $('review'))
+          $('review').textContent = err.message
       }
     })
   }
