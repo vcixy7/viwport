@@ -1,0 +1,60 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { analyze } from '../mesh.js'
+import { validate } from '../corrections.js'
+import { Object3D } from 'three'
+const xyz = [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1]
+const tetra = [0, 2, 1, 0, 1, 3, 0, 3, 2, 1, 2, 3]
+test('volume fechado e inversão global', () => {
+  const result = analyze({ xyz, index: tetra })
+  assert.equal(result.arestasAbertas, 0)
+  assert.equal(result.componentesInvertidos, 0)
+  assert.equal(
+    analyze({ xyz, index: [...tetra].reverse() }).componentesInvertidos,
+    1,
+  )
+})
+test('bordas abertas, orientação e arestas não manifold', () => {
+  assert.equal(analyze({ xyz, index: tetra.slice(3) }).arestasAbertas, 3)
+  assert.equal(
+    analyze({ xyz, index: [0, 1, 2, ...tetra.slice(3)] }).orientacaoIncoerente,
+    3,
+  )
+  assert.equal(analyze({ xyz, index: [...tetra, 0, 1, 2] }).naoManifold, 3)
+})
+test('ilhas desconectadas', () => {
+  const result = analyze({
+    xyz: [...xyz, ...xyz.map((x) => x + 10)],
+    index: [...tetra, ...tetra.map((x) => x + 4)],
+  })
+  assert.equal(result.ilhasExtras, 1)
+})
+const part = new Object3D()
+part.name = 'alca'
+const edit = {
+  parte: 'alca',
+  operacao: 'escala',
+  eixo: 'y',
+  fator: 0.92,
+  motivo: 'mais alta que a referência',
+  prioridade: 'alta',
+}
+const plan = (correcoes) => validate(JSON.stringify({ correcoes }), [part])
+test('validação acumula mudanças sem aplicá-las', () => {
+  const preview = plan([edit, edit])
+  assert.equal(preview[1].after, 0.92 * 0.92)
+  assert.equal(part.scale.y, 1)
+})
+test('entrada inválida rejeitada por inteiro', () => {
+  for (const invalid of [
+    { eixo: 't' },
+    { operacao: 'desconhecida' },
+    { fator: -1 },
+    { fator: '1' },
+    { parte: 'ausente' },
+    { extra: 1 },
+  ]) {
+    assert.throws(() => plan([edit, { ...edit, ...invalid }]))
+    assert.equal(part.scale.y, 1)
+  }
+})
