@@ -45,6 +45,7 @@ O que falta fazer ou onde retomar. Se estiver resolvido, pode dizer isso.
 
 - 15:46 — Conferi a versão a86a3d5, o diário e o ponto de partida para medir o desempenho no Chromium.
 - 15:47 — Medi quatro cargas no Chromium com renderização por software. Adicionei a verificação dos leques em cada vértice e a busca de interseções por BVH no worker. Os sete testes unitários passaram. No navegador, precisei atualizar o painel depois de desenhar as faces para o botão de limpar aparecer. Repeti o teste de localização e conferi a aceitação das aberturas no JSON.
+- 15:49 — Guardei câmeras, classificação técnica ou artística, prioridade, marcos e escala por distância conhecida. O reencaixe rígido passou no teste numérico. Na reimportação, mantive a transformação ao alongar só o lado direito de um painel de 2 para 2,3 unidades. O primeiro teste de imagem acionava o cancelamento do seletor. Simulei a seleção pelo diálogo real e o Chromium confirmou duas câmeras independentes.
 
 ### 31/12/2026 · 15:33–15:35 · O Forma ganhou um endereço e um diário
 

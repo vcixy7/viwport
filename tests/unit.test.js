@@ -72,3 +72,15 @@ test('cruzamento entre faces e localização de uma abertura',()=>{
   assert.equal(r.ocorrencias.arestasAbertas.length,6)
   assert.equal(analyze({xyz:xyz.slice(0,9)}).verticesNaoManifold,0)
 })
+
+import {registration} from '../alignment.js'
+import {Vector3,Matrix4} from 'three'
+test('referencial rígido recupera os pontos sem alterar a escala',()=>{
+  const marks=[new Vector3(1,2,3),new Vector3(5,2,3),new Vector3(2,5,4)]
+  const transform=new Matrix4().makeRotationZ(.43).setPosition(10,4,2)
+  const moved=marks.map(p=>p.clone().applyMatrix4(transform))
+  const {matrix,residual}=registration(moved,marks)
+  assert.ok(residual<1e-10)
+  assert.ok(Math.abs(matrix.determinant()-1)<1e-10)
+  assert.throws(()=>registration([marks[0],marks[0],marks[1]],marks))
+})

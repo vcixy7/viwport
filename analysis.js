@@ -124,6 +124,27 @@ export function analysis(api) {
     '<article><h3>Fidelidade da vista</h3><div id="scores"></div><p>Metas de IoU ≥ 95% e desvio ≤ 2%.</p><div class="field">Máscara<select id="method"><option>Automático</option><option>Canal alfa</option><option>Cor do fundo</option></select></div><div class="field">Tolerância<input id="threshold" type="range" min="0" max="300" value="55"><output>55</output></div><p>Confira a máscara. Para fundos complexos, use um PNG recortado. A cor de fundo é estimada pelos quatro cantos.</p><button class="outline" id="showDiff">Comparar silhuetas</button><p>' +
     warning +
     '</p></article><article><h3 id="partTitle" class="truncate"></h3><div id="counts"></div><div id="diagnostics"></div></article><article><h3>Correções</h3><p>Gere o pacote, envie à IA e cole a resposta para aprovar os ajustes.</p><button class="outline" id="receive">Receber JSON</button></article>'
+  $('scores').insertAdjacentHTML('afterend','<button class="outline" id="compareAll">Avaliar todas as vistas</button>')
+  function evaluateViews(){
+    api.refs.capture()
+    return api.refs.views.map(r=>{
+      const pose=r.pose
+      const comparison=pose?compare(s,r.method,r.tolerance,r,s.fromPose(pose),false):null
+      return {id:r.id,nome:r.name,uso:r.purpose,prioritaria:r.priority,camera:pose,pontos:r.anchors.map(p=>p.toArray()),erroReencaixe:r.residual,comparacao:comparison}
+    })
+  }
+  api.evaluateViews=evaluateViews
+  on('compareAll',()=>{
+    const scores=evaluateViews()
+    modal('Comparação por referência','<p>Use as vistas prioritárias para decidir entre proporções conflitantes. Cada resultado usa a câmera e a máscara da respectiva imagem.</p>')
+    for(const r of scores){
+      const el=document.createElement('div'),m=r.comparacao
+      el.className='finding'
+      el.textContent=(r.prioritaria?'★ ':'')+r.nome+' · '+r.uso+' · '+(m?'IoU '+percent(m.iou)+' · Desvio '+percent(m.desvioProporcao):'Alinhe a câmera desta versão')
+      $('body').append(el)
+    }
+    invalidate()
+  })
   on('receive', () => api.receive(''))
   $('method').onchange = () => {
     cache = ''
@@ -271,6 +292,9 @@ export function analysis(api) {
       camera: s.pose(),
       grade: s.step,
       referencia: $('refname').textContent,
+      vistas:evaluateViews(),
+      calibracao:s.calibration??null,
+      transformacaoExibicao:s.base.matrix.toArray(),
       referenciaSintetica: s.ref instanceof HTMLCanvasElement,
       modelo: model,
       partes: api.parts.map(geometryInfo),

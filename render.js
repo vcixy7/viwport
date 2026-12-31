@@ -91,6 +91,7 @@ export function studio(view, invalidate) {
   function reset(model, up = 'Y', keep = false) {
     base.clear()
     wire.clear()
+    const previous=base.position.clone(),rotation=base.quaternion.clone()
     base.position.set(0, 0, 0)
     base.rotation.set(
       up === 'Z' ? -Math.PI / 2 : 0,
@@ -103,7 +104,9 @@ export function studio(view, invalidate) {
     let box = bounds(base),
       sz = box.getSize(v()),
       center = box.getCenter(v())
-    base.position.copy(center).negate()
+    if(keep){base.position.copy(previous);base.quaternion.copy(rotation)}
+    else base.position.copy(center).negate()
+    base.updateMatrixWorld(true)
     let span = Math.max(...sz.toArray()) || 1
     state.span = span
     if (!keep) state.frame = span * 1.42
@@ -187,6 +190,17 @@ export function studio(view, invalidate) {
     cam.lookAt(0, 0, 0)
     return cam
   }
+  function fromPose(pose){
+    const cam=pose.ortho?new T.OrthographicCamera(-1,1,1,-1):new T.PerspectiveCamera()
+    cam.near=pose.frame*.0001
+    cam.far=Math.max(pose.frame,state.span)*1000
+    cam.userData.frame=pose.frame
+    cam.position.fromArray(pose.pos)
+    cam.lookAt(...pose.target)
+    cam.zoom=pose.zoom
+    if(!pose.ortho)cam.setFocalLength(pose.focal)
+    return cam
+  }
   function setAngle(i, pose) {
     state.controls?.dispose()
     state.angle = i
@@ -227,7 +241,7 @@ export function studio(view, invalidate) {
     }
   }
   function size(cam, w, h) {
-    let s = state.frame * 0.5
+    let s = (cam.userData.frame??state.frame) * 0.5
     if (cam.isOrthographicCamera) {
       cam.right = s * Math.max(w / h, 1)
       cam.left = -cam.right
@@ -512,7 +526,7 @@ export function studio(view, invalidate) {
   return Object.assign(state, {
     reset,
     setAngle,
-    preset: camera,
+    preset: camera,fromPose,
     pose,
     render,
     draw,

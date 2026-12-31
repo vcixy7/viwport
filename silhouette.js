@@ -27,12 +27,12 @@ function ratio(mask) {
           left === 0 || top === 0 || right === N - 1 || bottom === N - 1,
       }
 }
-export function compare(s, method, tolerance) {
+export function compare(s, method, tolerance, reference=s.reference, camera=s.camera, live=true) {
   const output = canvas(N, N),
     ctx = output.getContext('2d', { willReadFrequently: true })
-  s.drawRef(ctx, N, N)
+  s.drawRef(ctx,N,N,reference.img)
   const ref = pixels(ctx),
-    img = s.ref
+    img = reference.img
   const width = (N * img.width) / Math.max(img.width, img.height),
     height = (N * img.height) / Math.max(img.width, img.height)
   const x0 = (N - width) / 2,
@@ -48,7 +48,7 @@ export function compare(s, method, tolerance) {
   if (method === 'Automático')
     method = transparent ? 'Canal alfa' : 'Cor do fundo'
   ctx.clearRect(0, 0, N, N)
-  ctx.drawImage(s.render(s.camera, N, N, { mask: true }), 0, 0)
+  ctx.drawImage(s.render(camera, N, N, { mask: true }), 0, 0)
   const model = pixels(ctx),
     diff = ctx.createImageData(N, N),
     a = new Uint8Array(N * N),
@@ -89,7 +89,7 @@ export function compare(s, method, tolerance) {
     refBox && modelBox
       ? Math.abs(modelBox.proporcao / refBox.proporcao - 1)
       : null
-  s.diff = output
+  if(live)s.diff = output
   return {
     resolucao: N,
     metodo: method,

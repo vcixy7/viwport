@@ -740,3 +740,8 @@ summary {cursor:pointer;color:var(--accent);padding:8px 0;font-size:12px}
 .finding {display:grid;gap:9px;margin:5px 0 12px;padding:10px;background:var(--box);border-radius:7px;font-size:12px;overflow-wrap:anywhere}
 .finding .outline {margin:0!important}
 .finding label {font-size:11px}
+.viewRow {display:flex;align-items:center;gap:8px;margin:10px 0 4px}
+.viewRow select {min-width:0;flex:1;font-size:12px}
+.viewRow .outline,.registration button{font-size:12px;height:31px;padding:0 8px}
+.registration .row{margin:8px 0;justify-content:space-between;font-size:12px}
+.registration[open]{border-bottom:1px solid var(--edge);padding-bottom:10px}

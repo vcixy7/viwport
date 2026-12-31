@@ -403,6 +403,7 @@ function syncCamera() {
 }
 on('savecam', () => {
   stored = s.pose()
+  api.refs.save(stored)
   syncCamera()
   thumbnails()
   toast('Vista salva nesta sessão. Use Livre para recuperá-la.')
@@ -410,8 +411,7 @@ on('savecam', () => {
 on('recall', () => angle(7))
 view.addEventListener('pointerup', () => setTimeout(syncCamera))
 view.addEventListener('wheel', () => setTimeout(syncCamera))
-function setReference(img, name) {
-  if (s.ref instanceof Image) URL.revokeObjectURL(s.ref.src)
+function showReference(img,name){
   s.ref = img
   $('ref').src = img instanceof HTMLCanvasElement ? img.toDataURL() : img.src
   $('refname').textContent = name
@@ -425,7 +425,7 @@ function demoRef() {
     cam = s.preset(6)
   cam.zoom = 1.19
   c.drawImage(s.render(cam, 1000, 1000, { noShadow: true }), 0, 0)
-  setReference(a, 'Aero_ref.png')
+  api.refs.set(a, 'Aero_ref.png')
   $('refname').title = 'Referência sintética de demonstração'
 }
 on('picture', () => {
@@ -444,7 +444,7 @@ $('images').onchange = async (e) => {
     let img = new Image()
     img.src = URL.createObjectURL(f)
     await img.decode()
-    setReference(img, f.name)
+    api.refs.set(img, f.name)
     $('refname').title = f.name
     close()
     updateMode(1)
@@ -555,6 +555,7 @@ view.addEventListener('pointerup', (e) => {
     for (let p = i.object; p; p = p.parent) if (!p.visible) return false
     return true
   })
+  if(s.pickAnchor?.(hit))return
   if (s.click?.(hit)) return
   select(hit?.object)
 })
@@ -597,6 +598,7 @@ function load(model, name, keep = false) {
   s.diff = null
   visibility()
   syncCamera()
+  api.refs.reset(keep)
   s.loaded?.(keep)
   thumbnails()
 }
@@ -661,7 +663,8 @@ const api = {
   load,
   thumbnails,
   updateMode,
-  syncCamera,
+  syncCamera,showReference,
+  get stored(){return stored},set stored(value){stored=value},
   reveal(part) {
     solo=null
     for(let p=part;p;p=p.parent)hidden.delete(p)
@@ -680,6 +683,9 @@ const api = {
 editor(api)
 $('select').classList.add('active')
 analysis(Object.assign(api, { board, save }))
+import {alignment} from './alignment'
+api.refs=alignment(api)
+for (const id of ['loadRef','import','picture'])$(id).addEventListener('click',api.refs.replace)
 load(headphones(), 'Aero_01.glb')
 demoRef()
 refresh()

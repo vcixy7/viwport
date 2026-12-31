@@ -63,7 +63,7 @@ export function editor(api) {
       model: s.model,
       file: api.filename,
       up: $('up').value,
-      offset: s.base.position.clone(),
+      offset: s.base.position.clone(),rotation:s.base.quaternion.clone(),
       values: api.parts.map((o) => [
         o,
         o.position.clone(),
@@ -119,6 +119,7 @@ export function editor(api) {
       load(rec.model, rec.file, true)
     }
     s.base.position.copy(rec.offset)
+    s.base.quaternion.copy(rec.rotation)
     s.base.updateMatrixWorld(true)
     restoring = false
     resetMeasurements()
@@ -127,6 +128,7 @@ export function editor(api) {
     thumbnails()
     api.changed?.()
   }
+  api.commitAlignment=()=>{commit('Reencaixe por três pontos');selection()}
   on('undo', () => restore(index - 1))
   on('redo', () => restore(index + 1))
   function versions() {
@@ -254,7 +256,7 @@ export function editor(api) {
           : 'Distância  ' +
             fmt(points[0].distanceTo(points[1])) +
             ' ' +
-            $('unit').value
+            $('unit').value+(s.calibration?' · '+fmt(points[0].distanceTo(points[1])*s.calibration.mmPerUnit)+' mm calibrados':'')
       invalidate()
     }
     return true
